@@ -3,15 +3,18 @@
 import { useEffect, useState } from 'react';
 
 interface CopyLinkButtonProps {
-  /** id якоря карточки, например `place-vana-tara`. */
+  /** id места, например `wat-rong-khun`. */
+  placeId: string;
+  /** id якоря карточки, например `place-wat-rong-khun`. */
   anchorId: string;
 }
 
 /**
- * Копирует ссылку прямо на карточку места: https://сайт/страница#place-<id>.
- * Если буфер обмена недоступен — просто ставит якорь в адресную строку, оттуда ссылку можно скопировать.
+ * Копирует ссылку на отдельную страницу места (например, https://сайт/top-places/wat-rong-khun),
+ * чтобы в мессенджерах подтягивалась индивидуальная открытка-превью.
+ * Если буфер обмена недоступен — ставит якорь в адресную строку, оттуда ссылку можно скопировать.
  */
-export const CopyLinkButton = ({ anchorId }: CopyLinkButtonProps) => {
+export const CopyLinkButton = ({ placeId, anchorId }: CopyLinkButtonProps) => {
   const [status, setStatus] = useState<'idle' | 'copied' | 'in-address-bar'>('idle');
 
   useEffect(() => {
@@ -21,13 +24,15 @@ export const CopyLinkButton = ({ anchorId }: CopyLinkButtonProps) => {
   }, [status]);
 
   const handleClick = async () => {
-    const url = `${window.location.origin}${window.location.pathname}#${anchorId}`;
-    // Ставим якорь в адрес без прыжка страницы — чтобы ссылку было видно и в адресной строке.
+    const basePath = window.location.pathname.replace(/\/$/, '');
+    const shareUrl = `${window.location.origin}${basePath}/${placeId}`;
+    // Ставим якорь в адрес без прыжка страницы — пользователь остаётся на списке, а в буфер уходит ссылка с превью.
     window.history.replaceState(null, '', `#${anchorId}`);
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shareUrl);
       setStatus('copied');
     } catch {
+      window.history.replaceState(null, '', `${basePath}/${placeId}`);
       setStatus('in-address-bar');
     }
   };

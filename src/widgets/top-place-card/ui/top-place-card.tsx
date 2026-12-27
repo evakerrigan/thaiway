@@ -45,7 +45,7 @@ export const TopPlaceCard = forwardRef<HTMLElement, TopPlaceCardProps>(({ place 
               Google Maps
             </Link>
           )}
-          <CopyLinkButton anchorId={anchorId} />
+          <CopyLinkButton placeId={place.id} anchorId={anchorId} />
         </div>
       </header>
 
