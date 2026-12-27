@@ -3,6 +3,7 @@ import { Caveat, Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/widgets/header";
 import { Footer } from "@/widgets/footer";
+import { ScrollToTop } from "@/shared/ui/scroll-to-top";
 import { SITE } from "@/shared/config/site";
 
 const manrope = Manrope({
@@ -65,6 +66,7 @@ export default function RootLayout({
         <Header />
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />
+        <ScrollToTop />
       </body>
     </html>
   );
